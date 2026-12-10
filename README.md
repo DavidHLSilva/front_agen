@@ -29,8 +29,12 @@ Implementado:
 - Sesión con `POST /auth/login`, restauración con `GET /auth/me`, renovación con `POST /auth/refresh` y cierre con `POST /auth/logout`.
 - Paneles diferenciados para `admin` y `user`, alineados a la referencia gráfica `image.png`.
 - CRUD de usuarios y de categorías (admin): búsqueda, paginación, validación, confirmación de eliminación lógica y manejo de sesión expirada. Un admin no puede eliminarse ni cambiar el tipo de su propia cuenta.
-- CRUD de eventos (user): búsqueda, filtros, paginación, ubicación, costo, categorías e imágenes.
-- Carrusel de eventos en las tres tarjetas de resumen del panel `user`, con imagen, costo, categorías y acceso externo a la sede en Google Maps.
+- CRUD de eventos (`user`): búsqueda, filtros, paginación, costo, categorías e imágenes.
+- Selector de ubicación con mapa interactivo de Leaflet en eventos nuevos y existentes. El marcador puede moverse, actualizarse por clic o edición manual y guarda `latitud` y `longitud`.
+- Carrusel responsive en las tres tarjetas de resumen del panel `user`. Cada tarjeta muestra imagen, título, costo, categorías y sede.
+- La imagen del carrusel puede ampliarse en una vista completa; se cierra mediante botón, clic exterior o `Escape`.
+- La sede con coordenadas abre Google Maps en una pestaña nueva mediante un enlace accesible.
+- Favicon propio basado en el calendario de la identidad visual.
 
 Pendiente (según [AGENTS.md](AGENTS.md)):
 
@@ -40,6 +44,7 @@ Pendiente (según [AGENTS.md](AGENTS.md)):
 
 - [React](https://react.dev) 19 con [Vite](https://vite.dev).
 - [Tailwind CSS](https://tailwindcss.com) 4 mediante `@tailwindcss/vite`.
+- [Leaflet](https://leafletjs.com) y [React Leaflet](https://react-leaflet.js.org) para seleccionar la ubicación de los eventos.
 - JavaScript (sin TypeScript) y ESLint.
 - Gestor de paquetes: `pnpm`.
 
@@ -87,6 +92,8 @@ front-agenda/
 ├── DESIGN.md          # Sistema visual compartido
 ├── image.png          # Referencia gráfica de los paneles
 ├── index.html
+├── public/
+│   └── favicon.svg    # Calendario de la identidad visual
 └── src/
     ├── App.jsx        # Estado de sesión y selección de vista por rol
     ├── App.css        # Estilos de login y paneles
@@ -97,7 +104,7 @@ front-agenda/
     │   ├── Modal.jsx  # Diálogo accesible reutilizable
     │   ├── categorias/ # CRUD de categorías
     │   ├── usuarios/   # CRUD de usuarios
-    │   ├── eventos/    # CRUD de eventos, filtros e imágenes
+    │   ├── eventos/    # CRUD, mapa, carrusel e imágenes
     │   └── dashboard/ # DashboardLayout, ResourceCard, QuickNote
     ├── views/         # LoginView, AdminDashboard, UserDashboard
     ├── utils/
@@ -117,7 +124,10 @@ front-agenda/
 - Login: `POST /auth/login` con `{ correo, contrasenia }`; responde `access_token`, `token_type`, `expires_in` y `user`. Está limitado a 6 intentos por minuto.
 - El token se conserva en `sessionStorage` durante la sesión del navegador.
 - Los listados están paginados (`page`, `per_page`); se debe manejar el objeto con sus metadatos, no un arreglo directo.
+- Los catálogos de categorías y colonias del formulario se consultan mediante endpoints autenticados de solo lectura.
 - Los eventos con imagen se envían como `multipart/form-data`; sin imagen, como JSON. `remove_image: true` retira la imagen.
+- `latitud` y `longitud` se envían juntas; el mapa inicia en el centro de la Ciudad de México cuando el evento no tiene ubicación.
+- Las imágenes públicas requieren ejecutar `php artisan storage:link` en `api_agenda/` para enlazar `public/storage`.
 - Documentación completa: `api_agenda/docs/API.md`.
 
 ## Diseño y responsive
@@ -127,6 +137,8 @@ El diseño responsive es prioritario y se aborda mobile-first:
 - Sin desplazamiento horizontal en 320, 768, 1024 y 1440 px.
 - Formularios en una columna en móvil y navegación adaptada a pantallas pequeñas.
 - Objetivos táctiles de al menos 44 × 44 px.
+- El mapa ocupa el ancho disponible, respeta el modal desplazable y mantiene campos manuales como alternativa.
+- El carrusel presenta tres tarjetas en escritorio/tablet y se apila en móvil; respeta `prefers-reduced-motion`.
 - Estados de carga, vacío, éxito y error, foco visible y etiquetas accesibles.
 
 Las reglas visuales (paleta, tipografía, componentes) están en [DESIGN.md](DESIGN.md).
