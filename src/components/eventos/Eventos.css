@@ -1,3 +1,7 @@
+.event-modal {
+  width: min(760px, calc(100vw - 32px));
+}
+
 .event-form {
   max-height: min(76vh, 720px);
   overflow-y: auto;
@@ -250,6 +254,12 @@
 @media (min-width: 560px) {
   .event-form-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 559px) {
+    .event-form-row {
+      gap: 12px;
+    }
   }
 
   .event-card {

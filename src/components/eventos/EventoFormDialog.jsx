@@ -191,6 +191,7 @@ export default function EventoFormDialog({
 
   return (
     <Modal
+      className="event-modal"
       title={isEditing ? 'Editar evento' : 'Nuevo evento'}
       titleId="evento-form-title"
       onClose={requestClose}

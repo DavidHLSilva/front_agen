@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-export default function Modal({ title, titleId, onClose, children }) {
+export default function Modal({ title, titleId, onClose, children, className = '' }) {
   const dialogRef = useRef(null)
 
   useEffect(() => {
@@ -11,7 +11,7 @@ export default function Modal({ title, titleId, onClose, children }) {
   return (
     <dialog
       ref={dialogRef}
-      className="modal"
+      className={`modal ${className}`.trim()}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault()
