@@ -1,4 +1,4 @@
-export default function ResourceCard({ icon, label, title, description, tone, status }) {
+export default function ResourceCard({ icon, label, title, description, tone, status, action }) {
   return (
     <article className="agenda-resource-card">
       <div className={`resource-art resource-art--${tone}`} aria-hidden="true">
@@ -14,6 +14,8 @@ export default function ResourceCard({ icon, label, title, description, tone, st
         <h3>{title}</h3>
         <p>{description}</p>
         <span className="resource-status"><i />{status}</span>
+        <p></p>
+        {action}
       </div>
       <span className="resource-details" aria-hidden="true">
         <i /><i /><i />

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import BrandMark from './components/BrandMark.jsx'
 import {
   getCurrentUser,
@@ -75,6 +75,12 @@ function App() {
     return () => window.clearTimeout(timer)
   }, [session])
 
+  const handleSessionExpired = useCallback(() => {
+    clearSession()
+    setSession(null)
+    setAuthError('Tu sesión expiró. Inicia sesión nuevamente.')
+  }, [])
+
   async function handleLogin(credentials) {
     setIsSubmitting(true)
     setAuthError('')
@@ -132,6 +138,7 @@ function App() {
       error={dashboardError}
       isLoggingOut={isLoggingOut}
       onLogout={handleLogout}
+      onSessionExpired={handleSessionExpired}
       session={session}
     />
   )
