@@ -3,6 +3,7 @@ import { CalendarIcon, CategoryIcon, PeopleIcon } from '../components/icons.jsx'
 import DashboardLayout from '../components/dashboard/DashboardLayout.jsx'
 import ResourceCard from '../components/dashboard/ResourceCard.jsx'
 import EventosManager from '../components/eventos/EventosManager.jsx'
+import EventosCarousel from '../components/eventos/EventosCarousel.jsx'
 
 const notes = [
   { icon: <CalendarIcon />, title: 'Tus eventos', detail: 'Las actividades que organices.' },
@@ -12,6 +13,7 @@ const notes = [
 
 export default function UserDashboard({ session, onLogout, isLoggingOut, error, onSessionExpired }) {
   const [section, setSection] = useState('resumen')
+  const [eventosRevision, setEventosRevision] = useState(0)
   const isEventos = section === 'eventos'
 
   return (
@@ -40,11 +42,19 @@ export default function UserDashboard({ session, onLogout, isLoggingOut, error, 
         badgeDetail: 'Eventos de tu comunidad',
       }}
       notes={notes}
+      notesContent={(
+        <EventosCarousel
+          key={eventosRevision}
+          onUnauthorized={onSessionExpired}
+          token={session.accessToken}
+        />
+      )}
     >
       {isEventos ? (
         <EventosManager
           onBack={() => setSection('resumen')}
           onUnauthorized={onSessionExpired}
+          onChanged={() => setEventosRevision((revision) => revision + 1)}
           token={session.accessToken}
         />
       ) : (

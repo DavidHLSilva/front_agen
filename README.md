@@ -30,6 +30,7 @@ Implementado:
 - Paneles diferenciados para `admin` y `user`, alineados a la referencia gráfica `image.png`.
 - CRUD de usuarios y de categorías (admin): búsqueda, paginación, validación, confirmación de eliminación lógica y manejo de sesión expirada. Un admin no puede eliminarse ni cambiar el tipo de su propia cuenta.
 - CRUD de eventos (user): búsqueda, filtros, paginación, ubicación, costo, categorías e imágenes.
+- Carrusel de eventos en las tres tarjetas de resumen del panel `user`, con imagen, costo, categorías y acceso externo a la sede en Google Maps.
 
 Pendiente (según [AGENTS.md](AGENTS.md)):
 

@@ -37,7 +37,7 @@ function formatCost(value) {
   return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(cost)
 }
 
-export default function EventosManager({ token, onBack, onUnauthorized }) {
+export default function EventosManager({ token, onBack, onUnauthorized, onChanged }) {
   const [filters, setFilters] = useState({ search: '', categoria: '', fechaDesde: '' })
   const [draftFilters, setDraftFilters] = useState(filters)
   const [categorias, setCategorias] = useState([])
@@ -121,6 +121,7 @@ export default function EventosManager({ token, onBack, onUnauthorized }) {
     setDialog(null)
     setNotice(message)
     setReloadKey((key) => key + 1)
+    onChanged?.()
   }
 
   function handleDeleted(message) {
@@ -128,6 +129,7 @@ export default function EventosManager({ token, onBack, onUnauthorized }) {
     setNotice(message)
     if (eventos.length === 1 && page > 1) setPage(page - 1)
     else setReloadKey((key) => key + 1)
+    onChanged?.()
   }
 
   const hasFilters = Boolean(filters.search || filters.categoria || filters.fechaDesde)

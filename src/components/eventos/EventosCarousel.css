@@ -1,0 +1,262 @@
+.event-carousel {
+  display: grid;
+  min-width: 0;
+  grid-column: 1 / -1;
+  gap: 10px;
+}
+
+.event-carousel-track {
+  display: grid;
+  min-width: 0;
+  gap: 13px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  animation: event-carousel-enter 280ms ease-out;
+}
+
+.event-carousel-card {
+  min-width: 0;
+  min-height: 210px;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 12px;
+}
+
+.event-carousel-image {
+  display: grid;
+  width: 100%;
+  height: 105px;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 5px;
+  color: #20c9a5;
+  background: #102f41;
+}
+
+.event-carousel-card.agenda-note--featured .event-carousel-image {
+  border: 1px solid rgb(16 47 65 / 18%);
+}
+
+.event-carousel-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.event-carousel-image-button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.event-carousel-image-button:focus-visible {
+  outline: 3px solid #168bb0;
+  outline-offset: -3px;
+}
+
+.event-carousel-image svg {
+  width: 32px;
+  height: 32px;
+  stroke: currentColor;
+}
+
+.event-carousel-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.event-carousel-copy h3 {
+  margin: 0;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.event-carousel-cost {
+  font-size: 11px;
+}
+
+.event-carousel-copy > a,
+.event-carousel-copy > span {
+  max-width: 100%;
+  color: inherit;
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.event-carousel-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-carousel-categories li {
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: #102f41;
+  background: #20c9a5;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.event-carousel-card.agenda-note--featured .event-carousel-categories li {
+  color: #e8f1f3;
+  background: #102f41;
+}
+
+.event-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.event-carousel-controls span {
+  min-width: 44px;
+  color: #506773;
+  font-size: 11px;
+  text-align: center;
+}
+
+.event-carousel-controls button {
+  display: grid;
+  width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid rgb(16 47 65 / 28%);
+  border-radius: 5px;
+  color: #102f41;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+}
+
+.event-carousel-controls button:hover {
+  background: #eef4f7;
+}
+
+.event-carousel--state {
+  min-height: 105px;
+  align-content: center;
+  align-items: center;
+  justify-items: center;
+  padding: 18px;
+  border-radius: 5px;
+  color: #102f41;
+  background: #20c9a5;
+}
+
+.event-image-lightbox {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 48px 20px 20px;
+  background: rgb(10 31 43 / 92%);
+}
+
+.event-image-lightbox > button {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 50%;
+  color: #fff;
+  background: rgb(16 47 65 / 75%);
+  cursor: pointer;
+  font-size: 28px;
+}
+
+.event-image-lightbox figure {
+  display: grid;
+  max-width: min(1100px, 100%);
+  max-height: calc(100dvh - 68px);
+  gap: 10px;
+  margin: 0;
+  color: #fff;
+  text-align: center;
+}
+
+.event-image-lightbox img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 120px);
+  margin: auto;
+  object-fit: contain;
+}
+
+.event-image-lightbox figcaption {
+  font-size: 13px;
+}
+
+.event-carousel--state svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+}
+
+.event-carousel--state span,
+.event-carousel--state strong {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+@keyframes event-carousel-enter {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 700px) {
+  .event-carousel-track {
+    grid-template-columns: 1fr;
+  }
+
+  .event-carousel-card {
+    min-height: 150px;
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+
+  .event-carousel-image {
+    height: 100%;
+    min-height: 125px;
+  }
+}
+
+@media (max-width: 380px) {
+  .event-carousel-card {
+    grid-template-columns: 88px minmax(0, 1fr);
+    padding: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-carousel-track {
+    animation: none;
+  }
+}

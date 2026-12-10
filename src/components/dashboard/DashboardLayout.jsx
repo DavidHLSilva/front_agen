@@ -14,6 +14,7 @@ export default function DashboardLayout({
   workspace,
   spotlight,
   notes,
+  notesContent,
   children,
 }) {
   const isAdmin = role === 'admin'
@@ -115,7 +116,7 @@ export default function DashboardLayout({
       </section>
 
       <section className="agenda-notes" id="resumen" aria-label="Resumen de tu espacio">
-        {notes.map((note, index) => (
+        {notesContent ?? notes.map((note, index) => (
           <QuickNote key={note.title} {...note} featured={index === 1} />
         ))}
       </section>
