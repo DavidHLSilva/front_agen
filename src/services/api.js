@@ -26,7 +26,8 @@ export async function request(path, { token, body, method, query, signal } = {})
 
   const headers = { Accept: 'application/json' }
   if (token) headers.Authorization = `Bearer ${token}`
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const isFormData = body instanceof FormData
+  if (body !== undefined && !isFormData) headers['Content-Type'] = 'application/json'
 
   const params = new URLSearchParams()
   Object.entries(query ?? {}).forEach(([key, value]) => {
@@ -39,7 +40,7 @@ export async function request(path, { token, body, method, query, signal } = {})
     response = await fetch(`${API_URL}${path}${queryString ? `?${queryString}` : ''}`, {
       method: method ?? (body === undefined ? 'GET' : 'POST'),
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
       signal,
     })
   } catch (error) {

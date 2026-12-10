@@ -27,12 +27,12 @@ Implementado:
 
 - Vista de inicio de sesión con validación local, errores de la API (`401`, `422`) y estado de carga.
 - Sesión con `POST /auth/login`, restauración con `GET /auth/me`, renovación con `POST /auth/refresh` y cierre con `POST /auth/logout`.
-- Paneles vacíos diferenciados para `admin` y `user`, alineados a la referencia gráfica `image.png`.
+- Paneles diferenciados para `admin` y `user`, alineados a la referencia gráfica `image.png`.
 - CRUD de usuarios y de categorías (admin): búsqueda, paginación, validación, confirmación de eliminación lógica y manejo de sesión expirada. Un admin no puede eliminarse ni cambiar el tipo de su propia cuenta.
+- CRUD de eventos (user): búsqueda, filtros, paginación, ubicación, costo, categorías e imágenes.
 
 Pendiente (según [AGENTS.md](AGENTS.md)):
 
-- CRUD de eventos con búsqueda, filtros, paginación e imágenes (user).
 - Enrutamiento por rol y separación en módulos (servicios, autenticación, vistas).
 
 ## Stack
@@ -96,6 +96,7 @@ front-agenda/
     │   ├── Modal.jsx  # Diálogo accesible reutilizable
     │   ├── categorias/ # CRUD de categorías
     │   ├── usuarios/   # CRUD de usuarios
+    │   ├── eventos/    # CRUD de eventos, filtros e imágenes
     │   └── dashboard/ # DashboardLayout, ResourceCard, QuickNote
     ├── views/         # LoginView, AdminDashboard, UserDashboard
     ├── utils/
@@ -104,6 +105,8 @@ front-agenda/
         ├── api.js     # Cliente HTTP base
         ├── auth.js    # Autenticación
         ├── categorias.js
+        ├── catalogos.js
+        ├── eventos.js
         └── usuarios.js
 ```
 

@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { CalendarIcon, CategoryIcon, PeopleIcon } from '../components/icons.jsx'
 import DashboardLayout from '../components/dashboard/DashboardLayout.jsx'
 import ResourceCard from '../components/dashboard/ResourceCard.jsx'
+import EventosManager from '../components/eventos/EventosManager.jsx'
 
 const notes = [
   { icon: <CalendarIcon />, title: 'Tus eventos', detail: 'Las actividades que organices.' },
@@ -8,7 +10,10 @@ const notes = [
   { icon: <PeopleIcon />, title: 'Comunidad', detail: 'Cultura local en un mismo lugar.' },
 ]
 
-export default function UserDashboard({ session, onLogout, isLoggingOut, error }) {
+export default function UserDashboard({ session, onLogout, isLoggingOut, error, onSessionExpired }) {
+  const [section, setSection] = useState('resumen')
+  const isEventos = section === 'eventos'
+
   return (
     <DashboardLayout
       role="user"
@@ -23,7 +28,10 @@ export default function UserDashboard({ session, onLogout, isLoggingOut, error }
         title: 'La cultura de tu ciudad, más cerca.',
         description: 'Prepara y descubre las actividades culturales que hacen comunidad.',
       }}
-      workspace={{ title: 'Tu agenda cultural', status: 'Agenda lista' }}
+      workspace={{
+        title: isEventos ? 'Eventos culturales' : 'Tu agenda cultural',
+        status: isEventos ? 'Gestionando eventos' : 'Agenda lista',
+      }}
       spotlight={{
         kicker: 'CULTURA PARA COMPARTIR',
         title: 'Cada evento crea un encuentro.',
@@ -33,14 +41,31 @@ export default function UserDashboard({ session, onLogout, isLoggingOut, error }
       }}
       notes={notes}
     >
-      <ResourceCard
-        icon={<CalendarIcon />}
-        label="AGENDA PERSONAL"
-        title="Todavía no hay eventos"
-        description="Cuando organices actividades culturales, aparecerán aquí para que puedas consultarlas."
-        tone="mint"
-        status="Sin eventos"
-      />
+      {isEventos ? (
+        <EventosManager
+          onBack={() => setSection('resumen')}
+          onUnauthorized={onSessionExpired}
+          token={session.accessToken}
+        />
+      ) : (
+        <ResourceCard
+          icon={<CalendarIcon />}
+          label="AGENDA PERSONAL"
+          title="Organiza tus eventos"
+          description="Crea y administra actividades con fecha, ubicación, categorías e imagen."
+          tone="mint"
+          status="Disponible"
+          action={(
+            <button
+              className="button button--primary resource-action"
+              onClick={() => setSection('eventos')}
+              type="button"
+            >
+              Administrar
+            </button>
+          )}
+        />
+      )}
     </DashboardLayout>
   )
 }
