@@ -207,19 +207,33 @@ function LoginView({ onLogin, isSubmitting, error }) {
 function DashboardView({ session, onLogout, isLoggingOut, error }) {
   const isAdmin = session.user.tipo === 'admin'
   const firstName = session.user.nombre || 'Usuario'
-  const title = isAdmin ? 'Panel de administración' : 'Agenda de eventos'
-  const description = isAdmin
-    ? 'Administra los accesos y organiza las categorías de tu agenda cultural.'
-    : 'Prepara y gestiona las actividades culturales de tu comunidad.'
+  const quickNotes = isAdmin
+    ? [
+        { icon: <PeopleIcon />, title: 'Usuarios', detail: 'Accesos y perfiles de la agenda.' },
+        { icon: <CategoryIcon />, title: 'Categorías', detail: 'Organización de temas culturales.' },
+        { icon: <CalendarIcon />, title: 'Administración', detail: 'Un espacio para coordinar la comunidad.' },
+      ]
+    : [
+        { icon: <CalendarIcon />, title: 'Tus eventos', detail: 'Las actividades que organices.' },
+        { icon: <CategoryIcon />, title: 'Descubrimiento', detail: 'Temas para explorar en tu comunidad.' },
+        { icon: <PeopleIcon />, title: 'Comunidad', detail: 'Cultura local en un mismo lugar.' },
+      ]
 
   return (
-    <main className="dashboard-page">
-      <header className="app-header">
+    <main className={`agenda-shell${isAdmin ? ' agenda-shell--admin' : ' agenda-shell--user'}`}>
+      <header className="agenda-topbar">
         <a className="app-brand" href="#inicio" aria-label="Agenda Cultural, inicio">
           <BrandMark compact />
           <span>Agenda <strong>Cultural</strong></span>
         </a>
-        <div className="header-account">
+        <nav className="agenda-nav" aria-label="Navegación principal">
+          <a className="agenda-nav-link agenda-nav-link--active" href="#inicio">Inicio</a>
+          <a className="agenda-nav-link" href="#workspace">
+            {isAdmin ? 'Gestión' : 'Mi agenda'}
+          </a>
+          <a className="agenda-nav-link" href="#resumen">Acerca de</a>
+        </nav>
+        <div className="agenda-account">
           <span className={`role-pill${isAdmin ? ' role-pill--admin' : ''}`}>
             <span className="role-dot" />
             {isAdmin ? 'Administrador' : 'Usuario'}
@@ -237,119 +251,159 @@ function DashboardView({ session, onLogout, isLoggingOut, error }) {
         </div>
       </header>
 
-      <div className={`dashboard-main${isAdmin ? ' dashboard-main--admin' : ''}`} id="inicio">
-        <section className="welcome-banner">
-          <div className="welcome-copy">
-            <p className="eyebrow">{isAdmin ? 'ESPACIO DE ADMINISTRACIÓN' : 'ESPACIO DE ORGANIZACIÓN'}</p>
-            <h1>{title}</h1>
-            <p>{description}</p>
-            <span className="welcome-greeting">Hola, {firstName} <span aria-hidden="true">✦</span></span>
+      <section className="agenda-hero" id="inicio">
+        <div className="agenda-hero-inner">
+          <div className="agenda-hero-copy">
+            <p className="agenda-eyebrow">
+              <span />
+              {isAdmin ? 'ESPACIO DE ADMINISTRACIÓN' : 'AGENDA DE TU COMUNIDAD'}
+            </p>
+            <h1>{isAdmin ? 'La cultura empieza con una buena organización.' : 'La cultura de tu ciudad, más cerca.'}</h1>
+            <p>
+              {isAdmin
+                ? 'Gestiona los perfiles y las categorías que dan forma a la agenda cultural.'
+                : 'Prepara y descubre las actividades culturales que hacen comunidad.'}
+            </p>
+            <span className="agenda-hero-greeting">Hola, {firstName} <span aria-hidden="true">✦</span></span>
           </div>
-          <div className="welcome-art" aria-hidden="true">
-            <div className="art-sun" />
-            <div className="art-card art-card--back">
-              <span />
-              <span />
-              <span />
+          <div className="agenda-hero-art" aria-hidden="true">
+            <div className="agenda-art-circle" />
+            <div className="agenda-art-card agenda-art-card--back">
+              <span /><span /><span />
             </div>
-            <div className="art-card art-card--front">
+            <div className="agenda-art-card agenda-art-card--front">
               <CalendarIcon />
-              <span className="art-card-line" />
-              <span className="art-card-line art-card-line--short" />
-              <span className="art-card-dot" />
+              <i /><i /><i />
             </div>
-            <span className="art-spark art-spark--one">✳</span>
-            <span className="art-spark art-spark--two">✦</span>
+            <span className="agenda-art-spark agenda-art-spark--one">✳</span>
+            <span className="agenda-art-spark agenda-art-spark--two">✦</span>
           </div>
-        </section>
+        </div>
+      </section>
 
+      <div className="agenda-content">
         {error && (
-          <p className="dashboard-alert" role="alert">
+          <p className="agenda-alert" role="alert">
             <AlertIcon />
             <span>{error}</span>
           </p>
         )}
 
-        <section className="workspace-section" aria-labelledby="workspace-title">
-          <div className="section-heading">
+        <section className="agenda-workspace" id="workspace" aria-labelledby="workspace-title">
+          <div className="agenda-section-heading">
             <div>
-              <p className="section-kicker">TU ESPACIO DE TRABAJO</p>
-              <h2 id="workspace-title">
-                {isAdmin ? 'Gestión de la agenda' : 'Tus eventos'}
-              </h2>
+              <p className="agenda-section-kicker">TU ESPACIO DE TRABAJO</p>
+              <h2 id="workspace-title">{isAdmin ? 'Gestión de la agenda' : 'Tu agenda cultural'}</h2>
             </div>
-            <span className="workspace-status">
+            <span className="agenda-workspace-status">
               <span className="status-dot" />
-              Espacio listo
+              {isAdmin ? 'Panel listo' : 'Agenda lista'}
             </span>
           </div>
 
           {isAdmin ? (
-            <div className="module-grid">
-              <ModuleCard
+            <div className="agenda-resource-list">
+              <ResourceCard
                 icon={<PeopleIcon />}
                 label="USUARIOS"
                 title="Gestión de usuarios"
-                description="Aquí podrás administrar las cuentas y sus accesos."
+                description="Administra las cuentas y los accesos de quienes colaboran en la agenda."
                 tone="blue"
+                status="Vista inicial"
               />
-              <ModuleCard
+              <ResourceCard
                 icon={<CategoryIcon />}
                 label="CATEGORÍAS"
                 title="Categorías culturales"
-                description="Aquí podrás organizar los temas de los eventos."
+                description="Organiza los temas que ayudan a descubrir los eventos culturales."
                 tone="mint"
+                status="Vista inicial"
               />
             </div>
           ) : (
-            <div className="empty-events">
-              <div className="empty-illustration" aria-hidden="true">
-                <CalendarIcon />
-                <span className="empty-spark empty-spark--one">✦</span>
-                <span className="empty-spark empty-spark--two">✳</span>
-              </div>
-              <div className="empty-copy">
-                <span className="empty-label">AGENDA PERSONAL</span>
-                <h3>Tu espacio está listo</h3>
-                <p>
-                  Aquí aparecerán tus eventos culturales. Próximamente podrás
-                  crear y administrar actividades desde esta vista.
-                </p>
-              </div>
-              <span className="coming-soon">Sin eventos todavía</span>
-            </div>
+            <ResourceCard
+              icon={<CalendarIcon />}
+              label="AGENDA PERSONAL"
+              title="Todavía no hay eventos"
+              description="Cuando organices actividades culturales, aparecerán aquí para que puedas consultarlas."
+              tone="mint"
+              status="Sin eventos"
+            />
           )}
         </section>
 
-        <footer className="dashboard-footer">
-          <span>Agenda Cultural</span>
-          <span>Un lugar para hacer crecer la cultura local.</span>
-        </footer>
       </div>
+
+      <section className="agenda-spotlight" aria-label="Agenda Cultural">
+        <div className="agenda-spotlight-copy">
+          <span>{isAdmin ? 'CULTURA BIEN ORGANIZADA' : 'CULTURA PARA COMPARTIR'}</span>
+          <h2>{isAdmin ? 'Una agenda clara hace comunidad.' : 'Cada evento crea un encuentro.'}</h2>
+          <p>
+            {isAdmin
+              ? 'Un espacio pensado para mantener la información cultural al alcance de todos.'
+              : 'Tu espacio reúne las actividades que conectan a las personas con su comunidad.'}
+          </p>
+        </div>
+        <div className="agenda-spotlight-accent">
+          <span className="spotlight-icon"><CalendarIcon /></span>
+          <div>
+            <strong>{isAdmin ? 'Panel de administrador' : 'Tu espacio cultural'}</strong>
+            <span>{isAdmin ? 'Usuarios y categorías' : 'Eventos de tu comunidad'}</span>
+          </div>
+          <span className="spotlight-decoration" aria-hidden="true">✳</span>
+        </div>
+      </section>
+
+      <section className="agenda-notes" id="resumen" aria-label="Resumen de tu espacio">
+        {quickNotes.map((note, index) => (
+          <QuickNote key={note.title} {...note} featured={index === 1} />
+        ))}
+      </section>
+
+      <footer className="agenda-footer">
+        <span className="agenda-footer-marks" aria-hidden="true"><i /><i /><i /></span>
+        <span>Agenda Cultural</span>
+        <span>Tu comunidad, en un solo lugar.</span>
+      </footer>
     </main>
   )
 }
 
-function ModuleCard({ icon, label, title, description, tone }) {
+function ResourceCard({ icon, label, title, description, tone, status }) {
   return (
-    <article className="module-card">
-      <div className={`module-icon module-icon--${tone}`} aria-hidden="true">
-        {icon}
+    <article className="agenda-resource-card">
+      <div className={`resource-art resource-art--${tone}`} aria-hidden="true">
+        <span className="resource-art-orbit" />
+        <div className="resource-art-panel">
+          {icon}
+          <i /><i /><i />
+        </div>
+        <span className="resource-art-spark">✦</span>
       </div>
-      <div className="module-copy">
-        <span className="module-label">{label}</span>
+      <div className="resource-copy">
+        <span className="resource-label">{label}</span>
         <h3>{title}</h3>
         <p>{description}</p>
-        <span className="module-placeholder">
-          <span className="status-dot" />
-          Vista inicial
-        </span>
+        <span className="resource-status"><i />{status}</span>
       </div>
-      <span className="module-arrow" aria-hidden="true"><ArrowIcon /></span>
+      <span className="resource-details" aria-hidden="true">
+        <i /><i /><i />
+        <span><i /><i /></span>
+      </span>
     </article>
   )
 }
 
+function QuickNote({ icon, title, detail, featured }) {
+  return (
+    <article className={`agenda-note${featured ? ' agenda-note--featured' : ''}`}>
+      <span className="agenda-note-icon" aria-hidden="true">{icon}</span>
+      <span className="agenda-note-title">{title}</span>
+      <span className="agenda-note-detail">{detail}</span>
+      <span className="agenda-note-lines" aria-hidden="true"><i /><i /></span>
+    </article>
+  )
+}
 function CalendarIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">

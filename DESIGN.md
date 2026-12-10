@@ -1,141 +1,193 @@
-# DESIGN.md — Guía de diseño
+# DESIGN.md — Sistema visual de Agenda Cultural
 
-## 1. Identidad visual y enfoque
+## 1. Propósito e identidad
 
-La interfaz debe ser clara, rápida y fácil de leer para una agenda de eventos culturales que consume una API REST desarrollada en Laravel.
+Esta guía define el lenguaje visual compartido por todas las vistas de `front-agenda`: inicio de sesión, paneles por rol, listas, formularios, estados vacíos, avisos y diálogos.
 
-Prioridades visuales:
+La interfaz debe sentirse cultural, ordenada y accesible. La referencia principal para los paneles es [image.png](image.png); la implementación actual establece su aplicación visual: navegación superior, hero azul oscuro, contenido azul grisáceo, recursos en filas, una franja dividida azul/turquesa, tres tarjetas de resumen y footer oscuro.
 
-1. Diseño responsive.
-2. Contraste y legibilidad.
-3. Consulta rápida de información.
-4. Acciones claras y consistentes.
-5. Adaptación uniforme de usuarios, categorías y eventos.
+Prioridades, en este orden:
 
-La imagen de referencia [image.png](image.png) define la composición general para las vistas iniciales de los perfiles `admin` y `user`. El contenido debe seguir su jerarquía visual, sin convertir la imagen en una maqueta rígida.
+1. Diseño responsive desde el inicio.
+2. Legibilidad, contraste y accesibilidad.
+3. Mantener la identidad cromática y la composición común entre perfiles.
+4. Presentar claramente el contenido y el estado de cada operación.
+5. Evitar elementos decorativos que parezcan controles sin tener una acción.
 
-## 2. Responsive de máxima prioridad
+## 2. Paleta visual y tokens
 
-- Diseñar mobile-first.
-- Validar cada vista en 320 px, 768 px, 1024 px y 1440 px.
-- No permitir desplazamiento horizontal involuntario.
-- Usar una columna en móvil y aumentar el número de columnas solo con ancho suficiente.
-- Convertir tablas densas en tarjetas o vistas adaptables.
-- Colapsar navegación y secciones secundarias en móvil.
-- Mantener formularios, filtros y acciones principales utilizables con toque y teclado.
-- Los modales deben ocupar casi todo el ancho en móvil y respetar espacio seguro.
-- Las imágenes deben redimensionarse sin distorsión mediante `object-cover` o una relación estable.
-- Evitar tamaños fijos para contenedores principales; usar contenedores con ancho máximo y padding adaptable.
+La paleta común se basa en azul profundo, azul grisáceo claro y turquesa. Los nuevos componentes deben reutilizar tokens semánticos; no añadir valores hexadecimales sueltos en JSX ni introducir colores ajenos a esta paleta.
 
-El responsive no es una fase posterior: los criterios de este apartado deben aplicarse desde el primer componente.
+| Rol visual | Token recomendado | Valor | Uso |
+| :--- | :--- | :--- | :--- |
+| Azul de marca | `--color-brand-primary` | `#122E3F` | Identidad, botones principales y texto destacado |
+| Azul del hero y footer | `--color-brand-deep` | `#102F41` | Hero, miniaturas, tarjetas oscuras y footer |
+| Azul profundo de apoyo | `--color-brand-primary-soft` | `#005273` | Estados activos y énfasis |
+| Turquesa de acento | `--color-brand-accent` | `#20C9A5` | Líneas, indicadores, tarjetas destacadas y acciones secundarias |
+| Turquesa claro | `--color-brand-secondary` | `#40D1F3` | Detalles gráficos puntuales, no reemplaza el acento turquesa |
+| Turquesa claro hover | `--color-brand-secondary-hover` | `#3DE0F3` | Hover de detalles secundarios sobre fondos apropiados |
+| Fondo de paneles | `--color-panel-background` | `#D3DFE6` | Fondo azul grisáceo de áreas de trabajo |
+| Superficie | `--color-surface` | `#FFFFFF` | Formularios y superficies que requieran separación |
+| Texto principal | `--color-text` | `#183240` | Títulos y contenido principal |
+| Texto secundario general | `--color-text-muted` | `#647984` | Texto de apoyo genérico |
+| Texto secundario de panel | `--color-panel-text-muted` | `#506773` | Descripciones sobre el fondo azul grisáceo |
+| Borde | `--color-border` | `#DCE5E8` | Separadores, campos y límites sutiles |
+| Éxito | `--color-success` | `#18866F` | Confirmaciones y estados correctos |
+| Error | `--color-danger` | `#B33A46` | Errores y acciones destructivas |
+| Foco | `--color-focus` | `#168BB0` | Foco visible por teclado |
 
-## 3. Estructura de las vistas
+Los valores de la tabla son la referencia visual aprobada. Mapearlos a variables CSS y al bloque `@theme` de Tailwind en `src/index.css` cuando se centralice o amplíe el sistema. Los nombres de token deben expresar intención, no el componente que los usa.
 
-- Fondo claro y neutro.
-- Encabezado compacto con nombre del módulo y acciones principales.
-- Navegación lateral o superior según el espacio disponible.
-- Contenido principal en tarjetas con bordes suaves y separación consistente.
-- Tablas en escritorio y tarjetas apiladas en móvil.
-- Formularios agrupados por secciones con etiquetas visibles.
-- Estado vacío centrado y con una acción clara.
-- Estados de carga mediante skeleton o indicadores discretos.
-- Mensajes de error cerca del campo o acción afectada.
+`--color-brand-primary-hover` conserva el valor `#C8D3D9` documentado para superficies claras. No usarlo como fondo de botones con texto blanco; elegir un estado oscuro que conserve el contraste.
 
-## 4. Tokens semánticos
+No usar texto blanco sobre turquesa claro ni texto oscuro sobre azul profundo sin verificar contraste. El color nunca debe ser el único indicador de estado.
 
-Los componentes deben usar tokens semánticos mediante variables CSS o `@theme` de Tailwind 4. No usar valores hexadecimales sueltos dentro de componentes.
+## 3. Estructura común de los paneles
 
-Definir al menos los siguientes tokens en `src/index.css`:
+Mantener esta secuencia visual en las páginas autenticadas, adaptando el contenido sin cambiar el lenguaje visual:
 
-| Rol | Token | Valor |
-| :--- | :--- | :--- |
-| Primario | `--color-brand-primary` | `#122E3F` |
-| Primario hover | `--color-brand-primary-hover` | `#C8D3D9` |
-| Primario suave | `--color-brand-primary-soft` | `#005273` |
-| Secundario | `--color-brand-secondary` | `#40D1F3` |
-| Secundario hover | `--color-brand-secondary-hover` | `#3DE0F3` |
+1. **Barra superior:** fondo azul grisáceo, marca a la izquierda, navegación centrada y rol/usuario/cierre de sesión a la derecha.
+2. **Hero de ancho completo:** fondo azul profundo, etiqueta breve en turquesa, título y descripción a la izquierda, ilustración geométrica decorativa a la derecha.
+3. **Área de trabajo:** fondo azul grisáceo, contenedor centrado y adaptable, encabezado de sección con acentos cortos turquesa y contenido principal.
+4. **Recursos o estado vacío:** filas con miniatura azul profundo y detalle de contenido sobre el fondo claro.
+5. **Franja destacada:** dos bloques a todo lo ancho; mensaje sobre azul profundo y resumen/identidad sobre turquesa.
+6. **Tarjetas de resumen:** tres tarjetas alineadas; primera y tercera azul profundo, tarjeta central turquesa.
+7. **Footer:** azul profundo, centrado, compacto y con la marca.
 
-Complementar con tokens semánticos para:
+Conservar la jerarquía, los colores y el orden visual en admin y user. Se permite cambiar títulos, contenido, iconos y número de elementos según el rol; no crear un diseño independiente para cada perfil.
 
-- `surface`, `surface-muted`, `background` y `border`.
-- `text`, `text-muted`, `text-inverse` y `placeholder`.
-- `success`, `warning`, `danger` y `info`, incluyendo variantes suaves.
-- Estado de foco y overlay para modales.
+### Barra superior
 
-Ejemplo de intención de uso:
+- Marca con icono compacto y nombre “Agenda Cultural”.
+- Navegación con enlaces de texto; mostrar el destino activo con una línea turquesa.
+- Mostrar el rol mediante una insignia discreta y permitir cerrar sesión desde una acción reconocible.
+- En móvil, ocultar los enlaces secundarios si no caben y conservar marca y cierre de sesión.
+- No presentar texto, iconos o estados como botón si no tienen una acción implementada.
 
-| Uso | Clase |
-| :--- | :--- |
-| Navegación activa | `bg-brand-primary text-white` |
-| Acción primaria | `bg-brand-primary text-white hover:bg-brand-primary-soft` |
-| Acción secundaria | `border-brand-secondary text-brand-primary hover:bg-brand-secondary` |
-| Fondo seleccionado | `bg-brand-primary-soft/10` |
+### Hero
 
-Antes de usar un color nuevo, comprobar contraste suficiente. No deben existir colores oscuros sobre fondos oscuros ni texto blanco sobre colores claros.
+- Usar el azul profundo `#102F41` en todo el ancho.
+- Título blanco, grande y de máximo dos o tres líneas en móvil.
+- Etiqueta superior en mayúsculas, pequeña, con tracking moderado y marcador turquesa.
+- Descripción de apoyo en azul grisáceo claro.
+- La ilustración debe ser decorativa, no competir con el título y ocultarse o atenuarse en móvil.
+- Personalizar el texto para el rol: administración para `admin`, agenda y comunidad para `user`.
 
-## 5. Tipografía y espaciado
+### Área de trabajo y filas de recursos
 
-- Usar una fuente sans-serif legible disponible en el sistema.
-- Jerarquía mínima:
-  - Título de página: `text-2xl` o `text-3xl`.
-  - Título de sección: `text-lg` o `text-xl`.
-  - Texto principal: `text-base`.
-  - Texto secundario: `text-sm`.
-- Mantener una altura de línea cómoda.
-- Usar una escala consistente para espaciado: 4, 8, 12, 16, 24, 32 y 48 px.
-- Mantener padding lateral adaptable: pequeño en móvil y mayor en escritorio.
-- Evitar líneas de texto excesivamente largas en lectura principal.
+- Limitar el ancho del contenido en escritorio y usar padding lateral adaptable.
+- Títulos de sección en azul profundo; etiquetas auxiliares en turquesa y mayúsculas.
+- Para listados, priorizar filas con miniatura/área visual azul profundo, título, descripción, estado y metadatos.
+- Mantener separadores sutiles y alineación constante entre filas.
+- En admin, las áreas iniciales representan usuarios y categorías.
+- En user, el área inicial representa eventos. Si no existen registros, mostrar el estado vacío en el mismo patrón de fila, con texto explícito y sin datos ficticios.
+- No mostrar paginación, búsqueda, filtros ni acciones de CRUD hasta que tengan comportamiento real.
 
-## 6. Componentes
+### Franja destacada, resumen y footer
 
-### Botones
+- Franja destacada a ancho completo: mensaje contextual sobre azul profundo y bloque complementario turquesa.
+- Usar la franja para explicar el valor del área actual, no como botón si no navega ni ejecuta una acción.
+- Las tres tarjetas inferiores resumen áreas o información pertinente al rol; la tarjeta del centro recibe el acento turquesa.
+- Tarjetas de resumen son informativas mientras no exista funcionalidad de navegación.
+- Footer azul profundo con marca y texto secundario centrado.
 
-- Estados: normal, hover, foco, activo, deshabilitado y carga.
-- Acción primaria para confirmar o guardar.
-- Acción secundaria para cancelar o acciones adicionales.
-- Acción peligrosa en color semántico `danger`.
-- Deshabilitar y comunicar visualmente cuando una acción esté en curso.
-- Objetivo táctil mínimo de 44 × 44 px.
+## 4. Variantes de página
+
+### Inicio de sesión
+
+- Mantener la identidad de marca y la paleta, con una composición propia de autenticación.
+- En escritorio, se permite una columna de presentación azul profundo y un panel claro de formulario.
+- En móvil, ocultar la presentación amplia y mostrar una tarjeta de formulario centrada y legible.
+- Etiquetas siempre visibles; placeholders solo complementan las etiquetas.
+- Errores junto al formulario, estados de envío perceptibles y foco visible.
+
+### Panel administrador
+
+- Reutilizar la estructura común de panel.
+- Distinguir el rol con el texto “Administrador” y contenido de usuarios/categorías.
+- Mantener estados vacíos o de preparación veraces; no simular estadísticas ni registros.
+
+### Panel usuario
+
+- Reutilizar la misma estructura y distinguir el rol con el texto “Usuario”.
+- Presentar los eventos como área principal.
+- Cuando no haya registros, indicar claramente que la agenda está vacía y explicar qué aparecerá allí.
+
+## 5. Tipografía, espaciado y formas
+
+- Usar una sans-serif del sistema, con `Inter` como primera opción si está disponible.
+- Títulos de página: entre 28 y 44 px en escritorio; reducir con `clamp()` en móvil.
+- Títulos de sección: 19–22 px; títulos de tarjetas: 14–16 px.
+- Texto principal: 13–16 px; metadatos y etiquetas: 9–12 px, manteniendo legibilidad.
+- Usar peso semibold/bold solo para títulos, etiquetas y acciones.
+- Escala de espacio recomendada: 4, 8, 12, 16, 24, 32 y 48 px.
+- Usar radios pequeños, de 4–7 px, para filas, miniaturas y módulos del panel; reservar radios mayores para formularios y tarjetas de login.
+- Mantener líneas de texto de longitud moderada; no centrar descripciones largas.
+
+## 6. Componentes e interacción
+
+### Botones y enlaces
+
+- Acción primaria: azul profundo con texto blanco; hover oscuro de contraste equivalente.
+- Acción secundaria: contorno o superficie clara con texto azul profundo.
+- Acción destructiva: token de error, siempre acompañada de una etiqueta comprensible.
+- Definir estados normal, hover, foco, activo, deshabilitado y carga.
+- Área táctil recomendada: mínimo 44 × 44 px.
+- Mantener visibles las acciones importantes; no depender solo de hover.
 
 ### Formularios
 
-- Etiqueta visible para cada campo.
-- Placeholder como apoyo, nunca como sustituto de etiqueta.
-- Validación junto al campo.
-- Una columna en móvil y expansión responsiva en tablet/escritorio.
-- Deshabilitar el envío repetido durante la operación.
+- Etiqueta asociada a cada control y placeholder complementario.
+- Mostrar validación y errores junto al campo correspondiente.
+- Enviar a una columna en móvil y ampliar a columnas solo con espacio suficiente.
+- Deshabilitar el botón durante el envío para impedir duplicados.
 
-### Tablas y tarjetas
+### Listas y tablas
 
-- Encabezados claros y columnas alineadas.
-- Acciones visibles, accesibles y sin depender solo de hover.
-- Mostrar nombres, estados y datos principales antes de metadatos secundarios.
-- En móvil, evitar columnas que no aporten valor inmediato.
+- Usar filas de recursos en escritorio y reordenarlas en bloques apilados en móvil.
+- Mantener título y dato principal antes de metadatos y acciones.
+- Tablas densas deben convertirse en tarjetas en móvil; el scroll horizontal se reserva para tablas cuando sea indispensable y debe ser explícito.
+- Mostrar estado vacío en el área correspondiente y ofrecer acciones solo si están implementadas.
 
-### Modales y confirmaciones
+### Diálogos y avisos
 
-- Fondo opaco neutro con cierre por teclado.
-- Cabecera, cuerpo y pie claramente separados.
-- Siempre ofrecer acción de cancelar o cierre.
-- Confirmación obligatoria antes de eliminar.
+- Diálogos con título, cuerpo, acción de cancelar y cierre accesible por teclado.
+- Confirmar operaciones destructivas.
+- Errores y éxitos deben usar color semántico más texto, no solo color.
+- Los avisos deben anunciarse con semántica apropiada y conservarse visibles el tiempo suficiente.
 
-## 7. Accesibilidad
+## 7. Responsive obligatorio
 
-- Contraste suficiente para texto, iconos y estados interactivos.
-- Foco visible en enlaces, botones, campos y controles personalizados.
-- Navegación completa mediante teclado.
-- Uso de etiquetas semánticas y textos alternativos adecuados.
-- Mensajes de error asociados al campo correspondiente.
-- Estados de carga y éxito anunciables sin sustituir la información visible.
-- No comunicar el estado únicamente mediante color.
+El responsive es una prioridad desde el primer componente, no una adaptación posterior.
 
-## 8. Criterios de aceptación visual
+- Diseñar mobile-first y validar 320, 390, 768, 1024 y 1440 px.
+- No permitir desplazamiento horizontal involuntario.
+- A 700 px o menos, ocultar/cambiar la navegación superior y apilar la franja destacada.
+- En móvil, hacer que los recursos ocupen una columna: miniatura arriba, contenido y estado debajo.
+- Las tarjetas de resumen pueden conservar tres columnas solo si texto e interacción siguen siendo legibles; en pantallas estrechas reducir gaps y padding o apilarlas.
+- El hero debe mantener título y descripción legibles; la ilustración no debe tapar contenido ni ampliar el viewport.
+- Formularios, diálogos e imágenes deben ajustarse al ancho disponible.
+- Evitar anchos y alturas fijas en contenedores principales; usar `min()`, `max()`, `clamp()` y grids flexibles.
+- Mantener objetivos táctiles de al menos 44 × 44 px y permitir zoom del navegador.
 
-Una vista se considera diseñada y implementada correctamente cuando:
+## 8. Accesibilidad
 
-- Respeta los tokens y la jerarquía de esta guía.
-- Funciona desde 320 px hasta escritorio sin desplazamiento horizontal involuntario.
-- Mantiene sus acciones principales utilizables en móvil.
-- Presenta estados de carga, vacío y error.
-- Conecta correctamente con la estructura real de la API.
-- Conserva contraste, foco y navegación accesibles.
+- HTML semántico para navegación, secciones, títulos, botones y formularios.
+- Foco visible en enlaces, botones y campos; navegación completa mediante teclado.
+- Contraste suficiente en todos los estados.
+- No comunicar estados únicamente con color, iconos o posición.
+- Añadir nombres accesibles a acciones con icono.
+- Marcar ilustraciones decorativas como ocultas a tecnologías asistivas; proporcionar texto alternativo a imágenes con significado.
+- Respetar `prefers-reduced-motion`.
+- Asociar errores de validación con sus campos y anunciarlos con `role="alert"` cuando corresponda.
+
+## 9. Criterios de aceptación visual
+
+Una página o componente mantiene el sistema de diseño cuando:
+
+- Reutiliza la paleta, tipografía, navegación y jerarquía definidas aquí.
+- En vistas autenticadas, conserva el patrón hero → área de trabajo → franja destacada → resumen → footer.
+- Su contenido cambia según el rol sin simular datos ni acciones.
+- Funciona desde 320 px hasta escritorio sin overflow horizontal.
+- Presenta estados de carga, vacío, error y éxito cuando aplican.
+- Mantiene contraste, foco visible, teclado y etiquetas accesibles.
