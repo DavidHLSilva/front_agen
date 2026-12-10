@@ -87,9 +87,16 @@ front-agenda/
 ├── image.png          # Referencia gráfica de los paneles
 ├── index.html
 └── src/
-    ├── App.jsx        # Vistas y estado de sesión
+    ├── App.jsx        # Estado de sesión y selección de vista por rol
     ├── App.css        # Estilos de login y paneles
     ├── index.css      # Tailwind, tokens y estilos base
+    ├── components/
+    │   ├── BrandMark.jsx
+    │   ├── icons.jsx
+    │   └── dashboard/ # DashboardLayout, ResourceCard, QuickNote
+    ├── views/         # LoginView, AdminDashboard, UserDashboard
+    ├── utils/
+    │   └── session.js # Sesión en sessionStorage y formato de errores
     └── services/
         └── auth.js    # Cliente de los endpoints de autenticación
 ```
