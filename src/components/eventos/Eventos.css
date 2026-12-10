@@ -13,6 +13,38 @@
   gap: 16px;
 }
 
+.event-location {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.event-location h3 {
+  margin: 0;
+  color: #243f4b;
+  font-size: 15px;
+}
+
+.event-map {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.event-map .leaflet-container {
+  z-index: 0;
+  width: 100%;
+  height: clamp(240px, 42vh, 340px);
+  border: 1px solid #dce5e8;
+  border-radius: 6px;
+  background: #d3dfe6;
+}
+
+.event-map .leaflet-control-attribution {
+  font-size: 9px;
+}
+
 .event-textarea,
 .form-control {
   width: 100%;

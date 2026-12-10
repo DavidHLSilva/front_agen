@@ -4,9 +4,11 @@ import { AlertIcon } from '../icons.jsx'
 import { listColoniasCatalogo } from '../../services/catalogos.js'
 import { createEvento, updateEvento } from '../../services/eventos.js'
 import { formatError } from '../../utils/session.js'
+import EventLocationMap from './EventLocationMap.jsx'
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024
+const CDMX_CENTER = [19.441707160588223, -99.13229154357585]
 
 function toDateTimeInput(value) {
   if (!value) return ''
@@ -63,6 +65,8 @@ export default function EventoFormDialog({
   onUnauthorized,
 }) {
   const isEditing = Boolean(evento)
+  const hasSavedLocation = evento?.latitud !== null && evento?.latitud !== undefined
+    && evento?.longitud !== null && evento?.longitud !== undefined
   const [values, setValues] = useState({
     titulo: evento?.titulo ?? '',
     subtitulo: evento?.subtitulo ?? '',
@@ -72,8 +76,8 @@ export default function EventoFormDialog({
     recinto: evento?.recinto ?? '',
     id_colonia: evento?.colonia?.id ? String(evento.colonia.id) : '',
     costo: evento?.costo ?? '0',
-    latitud: evento?.latitud ?? '',
-    longitud: evento?.longitud ?? '',
+    latitud: hasSavedLocation ? String(evento.latitud) : String(CDMX_CENTER[0]),
+    longitud: hasSavedLocation ? String(evento.longitud) : String(CDMX_CENTER[1]),
     categorias: evento?.categorias?.map((item) => item.id) ?? [],
   })
   const [coloniaSearch, setColoniaSearch] = useState(evento?.colonia?.colonia ?? '')
@@ -138,6 +142,21 @@ export default function EventoFormDialog({
         : [...current.categorias, id],
     }))
   }
+
+  function setMapPosition([latitud, longitud]) {
+    setValues((current) => ({
+      ...current,
+      latitud: Number(latitud).toFixed(8),
+      longitud: Number(longitud).toFixed(8),
+    }))
+    setErrors((current) => ({ ...current, latitud: undefined, longitud: undefined }))
+  }
+
+  const latitude = Number(values.latitud)
+  const longitude = Number(values.longitud)
+  const mapPosition = Number.isFinite(latitude) && Number.isFinite(longitude)
+    ? [latitude, longitude]
+    : CDMX_CENTER
 
   function requestClose() {
     if (!isSubmitting) onClose()
@@ -267,18 +286,25 @@ export default function EventoFormDialog({
           </div>
         </Field>
 
-        <div className="event-form-row">
-          <Field error={errors.latitud} id="evento-latitud" label="Latitud (opcional)">
+        <section className="event-location" aria-labelledby="evento-ubicacion-title">
+          <h3 id="evento-ubicacion-title">Ubicación</h3>
+          <EventLocationMap onPositionChange={setMapPosition} position={mapPosition} />
+          <div className="event-form-row">
+          <Field error={errors.latitud} id="evento-latitud" label="Latitud">
             <div className="input-wrap">
               <input {...input('latitud')} max="90" min="-90" step="any" type="number" />
             </div>
           </Field>
-          <Field error={errors.longitud} id="evento-longitud" label="Longitud (opcional)">
+          <Field error={errors.longitud} id="evento-longitud" label="Longitud">
             <div className="input-wrap">
               <input {...input('longitud')} max="180" min="-180" step="any" type="number" />
             </div>
           </Field>
-        </div>
+          </div>
+          <p className="field-hint">
+            Si el mapa no está disponible, puedes introducir ambas coordenadas manualmente.
+          </p>
+        </section>
 
         <fieldset className="category-fieldset">
           <legend>Categorías</legend>

@@ -114,3 +114,25 @@ Implementar las siguientes reglas:
 - Conservar el patrón visual y de interacción definido en `DESIGN.md`.
 - Ejecutar `pnpm lint` y `pnpm build` antes de entregar cada cambio funcional.
 - Probar los flujos principales: login, logout, acceso por rol, CRUD, paginación y manejo de errores.
+
+## 9. Uso de mapa
+
+- Usar la biblioteca `react-leaflet` en los formularios de creación y edición
+  de eventos para seleccionar la ubicación geográfica.
+- En eventos nuevos, centrar el mapa inicialmente en el centro de la Ciudad de
+  México con latitud `19.441707160588223` y longitud `-99.13229154357585`.
+- En eventos existentes, centrar el mapa y posicionar el marcador con las
+  coordenadas guardadas. Si el evento no tiene coordenadas, usar la ubicación
+  inicial de la Ciudad de México.
+- Mostrar un marcador que pueda desplazarse con el ratón o mediante
+  interacción táctil. También se debe permitir seleccionar una ubicación al
+  hacer clic en el mapa.
+- Sincronizar la posición del marcador con los campos `latitud` y `longitud`.
+  Estos campos pueden mostrarse como referencia, pero la posición del marcador
+  debe ser la fuente de verdad del formulario.
+- Al crear o actualizar un evento, tomar y enviar juntas las coordenadas finales
+  del marcador respetando los rangos y el contrato de la API.
+- El mapa y sus controles deben adaptarse al ancho del formulario, funcionar
+  sin desbordamiento horizontal y conservar una navegación accesible por
+  teclado. Mantener una forma alternativa de introducir coordenadas cuando el
+  mapa no esté disponible.
