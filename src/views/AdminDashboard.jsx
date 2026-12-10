@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import UsuariosManager from '../components/usuarios/UsuariosManager.jsx'
 import CategoriasManager from '../components/categorias/CategoriasManager.jsx'
 import { CalendarIcon, CategoryIcon, PeopleIcon } from '../components/icons.jsx'
 import DashboardLayout from '../components/dashboard/DashboardLayout.jsx'
@@ -13,6 +14,12 @@ const notes = [
 export default function AdminDashboard({ session, onLogout, isLoggingOut, error, onSessionExpired }) {
   const [section, setSection] = useState('resumen')
   const isCategorias = section === 'categorias'
+  const isUsuarios = section === 'usuarios'
+  const titles = {
+    categorias: ['Categorías culturales', 'Gestionando categorías'],
+    usuarios: ['Usuarios de la agenda', 'Gestionando usuarios'],
+  }
+  const [workspaceTitle, workspaceStatus] = titles[section] ?? ['Gestión de la agenda', 'Panel listo']
 
   return (
     <DashboardLayout
@@ -29,8 +36,8 @@ export default function AdminDashboard({ session, onLogout, isLoggingOut, error,
         description: 'Gestiona los perfiles y las categorías que dan forma a la agenda cultural.',
       }}
       workspace={{
-        title: isCategorias ? 'Categorías culturales' : 'Gestión de la agenda',
-        status: isCategorias ? 'Gestionando categorías' : 'Panel listo',
+        title: workspaceTitle,
+        status: workspaceStatus,
       }}
       spotlight={{
         kicker: 'CULTURA BIEN ORGANIZADA',
@@ -41,7 +48,14 @@ export default function AdminDashboard({ session, onLogout, isLoggingOut, error,
       }}
       notes={notes}
     >
-      {isCategorias ? (
+      {isUsuarios ? (
+        <UsuariosManager
+          currentUserId={session.user?.id}
+          onBack={() => setSection('resumen')}
+          onUnauthorized={onSessionExpired}
+          token={session.accessToken}
+        />
+      ) : isCategorias ? (
         <CategoriasManager
           onBack={() => setSection('resumen')}
           onUnauthorized={onSessionExpired}
@@ -55,7 +69,16 @@ export default function AdminDashboard({ session, onLogout, isLoggingOut, error,
             title="Gestión de usuarios"
             description="Administra las cuentas y los accesos de quienes colaboran en la agenda."
             tone="blue"
-            status="Vista inicial"
+            status="Disponible"
+            action={(
+              <button
+                className="button button--primary resource-action"
+                onClick={() => setSection('usuarios')}
+                type="button"
+              >
+                Administrar
+              </button>
+            )}
           />
           <ResourceCard
             icon={<CategoryIcon />}

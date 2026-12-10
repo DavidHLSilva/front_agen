@@ -1,0 +1,66 @@
+.input-wrap select {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: #183240;
+  background: transparent;
+  font-size: 14px;
+}
+
+.input-wrap select:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.input-wrap:has(input[aria-invalid="true"], select[aria-invalid="true"]) {
+  border-color: #d17a80;
+}
+
+.form-row {
+  display: grid;
+  gap: 16px;
+}
+
+.field-hint,
+.field-error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.field-hint {
+  color: #506773;
+}
+
+.field-error {
+  color: #8e3039;
+}
+
+.user-badge {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  color: #167f70;
+  background: #e3f6f1;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.user-badge--admin {
+  color: #102f41;
+  background: #d3dfe6;
+}
+
+.modal-form {
+  max-height: min(70vh, 640px);
+  overflow-y: auto;
+}
+
+@media (min-width: 560px) {
+  .form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
