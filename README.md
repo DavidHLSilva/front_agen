@@ -2,6 +2,11 @@
 
 Interfaz web para gestionar una agenda de eventos culturales. Es una aplicación de una sola página (SPA) que consume la API REST de Laravel ubicada en `api_agenda/` y ofrece paneles diferenciados según el rol de cada persona usuaria.
 
+## Producción
+
+- Frontend: [https://front-agen.vercel.app/](https://front-agen.vercel.app/)
+- API: [https://apiagen-production.up.railway.app/api](https://apiagen-production.up.railway.app/api)
+
 ## Propósito del proyecto
 
 La agenda cultural centraliza la información de eventos (exposiciones, conciertos, talleres, etc.) y los catálogos que los describen. El frontend permite:
@@ -64,8 +69,11 @@ Pendiente (según [AGENTS.md](AGENTS.md)):
 2. Crear el archivo `.env` con la URL base de la API, incluyendo el prefijo `/api`:
 
    ```env
-   VITE_API_URL=http://127.0.0.1:8000/api
+   VITE_API_URL=https://apiagen-production.up.railway.app/api
    ```
+
+   Para trabajar contra la API local, sustituye el valor por
+   `http://127.0.0.1:8000/api`.
 
 3. Iniciar el servidor de desarrollo (por defecto en `http://localhost:5173`):
 
@@ -128,6 +136,7 @@ front-agenda/
 - Los eventos con imagen se envían como `multipart/form-data`; sin imagen, como JSON. `remove_image: true` retira la imagen.
 - `latitud` y `longitud` se envían juntas; el mapa inicia en el centro de la Ciudad de México cuando el evento no tiene ubicación.
 - Las imágenes públicas requieren ejecutar `php artisan storage:link` en `api_agenda/` para enlazar `public/storage`.
+- En producción, las imágenes públicas dependen del almacenamiento persistente configurado en Railway.
 - Documentación completa: `api_agenda/docs/API.md`.
 
 ## Diseño y responsive
